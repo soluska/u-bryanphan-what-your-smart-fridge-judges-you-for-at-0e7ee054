@@ -15,11 +15,15 @@ snacker is caught negotiating terms with the cheese.
 
 import os
 
-ENTRY = (
-    "Group chat, 2 AM report: fourth opening, same leftover rice, "
-    "the 'for tomorrow' cake got a long stare, and someone just "
-    "negotiated terms with the cheese."
+# The report is assembled beat by beat so the turn stays last: the
+# fridge files its evidence first, and only then names the cheese deal.
+_BEATS = (
+    "Group chat, 2 AM report: fourth opening",
+    "same leftover rice",
+    "the 'for tomorrow' cake got a long stare",
+    "and someone just negotiated terms with the cheese.",
 )
+ENTRY = ", ".join(_BEATS)
 
 MAX_CHARS = 180
 
@@ -28,8 +32,8 @@ def validate(text: str) -> str:
     """Fail closed unless the line fits the gate: one line, 1-180 chars."""
     if not text.strip():
         raise ValueError("entry must not be only white space")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in text):
+        raise ValueError("entry must be a single line of printable text")
     if not 1 <= len(text) <= MAX_CHARS:
         raise ValueError(
             f"entry is {len(text)} characters, gate allows 1-{MAX_CHARS}"
